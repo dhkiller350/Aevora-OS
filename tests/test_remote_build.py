@@ -97,6 +97,7 @@ class RemoteBuildTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", workflow)
         self.assertNotIn("pull_request:", workflow)
         self.assertIn("refs/heads/main", workflow)
+        self.assertIn("vars.AEVORA_ISO_WORKER_ENABLED == 'true'", workflow)
         self.assertIn("self-hosted, linux, x64, aevora-iso-build", workflow)
         self.assertIn("environment: aevora-iso-build", workflow)
         self.assertIn("cancel-in-progress: false", workflow)

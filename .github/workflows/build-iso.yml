@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.AEVORA_ISO_WORKER_ENABLED == 'true'
     name: Build and verify on Debian 13
     runs-on: [self-hosted, linux, x64, aevora-iso-build]
     environment: aevora-iso-build

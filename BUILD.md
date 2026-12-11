@@ -40,7 +40,11 @@ build space. An 80 GB or larger system disk is a practical starting point.
 3. Create the GitHub Actions environment named `aevora-iso-build`. Require an
    owner/admin reviewer before jobs can enter that environment. Keep workflow
    permissions limited to read access.
-4. Keep the runner isolated from personal files, production credentials, and
+4. In **Settings → Secrets and variables → Actions → Variables**, set
+   `AEVORA_ISO_WORKER_ENABLED` to `true` only after the runner and required
+   environment reviewer are configured. The build job is disabled until this
+   variable is set.
+5. Keep the runner isolated from personal files, production credentials, and
    other services. A workflow running on a self-hosted runner can execute code
    on that host. Rebuild or discard the VM if an unexpected workflow runs.
 
