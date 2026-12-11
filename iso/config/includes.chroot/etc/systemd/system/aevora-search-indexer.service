@@ -1,0 +1,25 @@
+[Unit]
+Description=Aevora Search indexer
+After=network.target local-fs.target
+
+[Service]
+Type=simple
+User=aevora
+Group=aevora
+WorkingDirectory=/opt/aevora
+Environment=PYTHONUNBUFFERED=1
+Environment=AEVORA_SEARCH_DB=/var/lib/aevora/search.db
+Environment=AEVORA_SCAN_DIRS=/opt/aevora/apps:/opt/aevora/services:/opt/aevora/server:/opt/aevora/database:/opt/aevora/docs:/opt/aevora/scripts:/opt/aevora/branding
+ExecStart=/usr/bin/python3 /opt/aevora/services/search-indexer/search_indexer.py
+Restart=on-failure
+RestartSec=2s
+StateDirectory=aevora
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/aevora
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

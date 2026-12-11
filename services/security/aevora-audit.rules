@@ -1,0 +1,9 @@
+# Aevora OS auditd rules for high-value security events.
+-w /etc/nftables.conf -p wa -k firewall-config
+-w /etc/fail2ban -p wa -k abuse-protection-config
+-w /etc/ssh/sshd_config -p wa -k ssh-config
+-w /etc/passwd -p wa -k identity-config
+-w /etc/shadow -p wa -k identity-config
+-w /etc/sudoers -p wa -k privilege-config
+-w /etc/sudoers.d -p wa -k privilege-config
+-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=-1 -k user-commands

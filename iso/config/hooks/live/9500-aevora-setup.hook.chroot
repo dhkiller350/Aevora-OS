@@ -1,0 +1,65 @@
+#!/bin/sh
+set -eu
+
+# The default "minimal" profile is a native XFCE system with no Aevora
+# background services. This hook integrates the full Aevora service stack and
+# runs only for builds made with AEVORA_PROFILE=full.
+profile="$(cat /etc/aevora/build-profile 2>/dev/null || echo minimal)"
+if [ "$profile" != full ]; then
+  echo "[aevora-setup] Build profile '$profile': Aevora service integration skipped."
+  exit 0
+fi
+
+# The full profile keeps its original account model: "aevora" is a locked
+# service account and live-config creates the separate interactive live user.
+sed -i '/^LIVE_USERNAME=/d; /^LIVE_USER_FULLNAME=/d' /etc/live/config.conf.d/10-aevora.conf
+
+if ! getent passwd aevora >/dev/null 2>&1; then
+useradd --create-home --home-dir /home/aevora --shell /bin/bash --user-group aevora
+fi
+groupadd --system aevora-installer 2>/dev/null || true
+if ! getent passwd aevora-packages >/dev/null 2>&1; then
+  useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin --user-group aevora-packages
+fi
+# Optional hardware groups vary across Debian installations. Never fail the
+# entire image build because an optional group is absent on this release.
+groups=aevora-installer
+for group in audio cdrom dip floppy video plugdev netdev powerdev scanner bluetooth; do
+  if getent group "$group" >/dev/null 2>&1; then
+    groups="$groups,$group"
+  fi
+done
+usermod --append --groups "$groups" aevora
+passwd --lock aevora
+
+for directory in Desktop Documents Downloads Pictures Music Videos; do
+  install -d -o aevora -g aevora "/home/aevora/$directory"
+done
+install -d -o aevora -g aevora /opt/aevora
+install -d -o aevora -g aevora /var/lib/aevora
+chown root:root /opt/aevora
+chmod 0755 /opt/aevora
+# The privileged helper must never trust a catalog editable by the desktop user.
+chown root:root /opt/aevora/apps /opt/aevora/apps/packages /opt/aevora/apps/packages/catalog.json
+chmod 0755 /opt/aevora/apps /opt/aevora/apps/packages
+chmod 0644 /opt/aevora/apps/packages/catalog.json
+chown root:root /usr/local/libexec/aevora-package-helper
+chmod 0755 /usr/local/libexec/aevora-package-helper
+chmod 0750 /usr/local/libexec/aevora-calamares
+chown root:aevora-installer /usr/local/libexec/aevora-calamares
+chown -R aevora:aevora /home/aevora
+
+systemctl enable aevora-prototype.service
+systemctl enable aevora-search-indexer.service
+systemctl enable aevora-config.service
+systemctl enable aevora-file-manager.service
+systemctl enable aevora-package-manager.service
+systemctl enable aevora-server-gateway.service
+# The installer boundary must inherit the active graphical login session:
+# pkexec from a system service has no active polkit subject or DISPLAY.
+systemctl enable aevora-telemetry.service
+systemctl enable NetworkManager.service
+systemctl enable bluetooth.service
+systemctl enable aevora-network.service
+systemctl enable aevora-bluetooth.service
+systemctl --global enable aevora-audio.service

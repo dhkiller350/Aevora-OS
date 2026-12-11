@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="aevora-package-api" content="http://127.0.0.1:5080" />
+    <meta name="aevora-server-api" content="http://127.0.0.1:5090" />
+    <title>Aevora App Center</title>
+    <link rel="stylesheet" href="../ui/tokens.css" />
+    <link rel="stylesheet" href="../ui/components.css" />
+    <style>
+      body { background: var(--bg); color: var(--text); margin: 0; }
+      .center { margin: 0 auto; max-width: 1000px; padding: 38px clamp(18px, 5vw, 70px); }
+      h1, h2 { font-family: var(--font-display); letter-spacing: -.06em; }
+      h1 { font-size: clamp(36px, 6vw, 58px); margin: 0; }
+      .sub { color: var(--text-muted); line-height: 1.6; max-width: 580px; }
+      .package-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-top: 34px; }
+      .package-card { padding: 20px; }
+      .package-card h2 { font-size: 20px; margin: 0 0 7px; }
+      .package-meta { color: var(--text-muted); font-size: 12px; line-height: 1.7; margin-bottom: 18px; }
+      .package-card .ui-button { width: 100%; }
+      .package-status { color: var(--text-subtle); font-size: 11px; margin-top: 10px; min-height: 16px; }
+      .package-actions { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .package-source { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+      .mode-banner { border-left: 3px solid var(--accent); margin-top: 20px; padding: 12px 16px; }
+      .package-card[data-busy="true"] .ui-button { opacity: .55; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <main class="center">
+      <p class="eyebrow">Aevora OS</p>
+      <h1>App Center</h1>
+      <p class="sub">Install, remove, and update approved Debian packages through Aevora’s native PolicyKit package service.</p>
+      <p class="ui-card mode-banner sub" id="modeStatus">Checking native package service…</p>
+      <p class="sub" id="serverStatus">Checking Raspberry Pi Aevora server…</p>
+      <section class="package-grid" id="packageGrid"><p class="sub">Loading package catalog…</p></section>
+    </main>
+    <script src="../ui/components.js"></script>
+    <script>
+      (() => {
+        const api = document.querySelector('meta[name="aevora-package-api"]').content;
+        const serverApi = document.querySelector('meta[name="aevora-server-api"]').content;
+        const grid = document.getElementById("packageGrid");
+        const modeStatus = document.getElementById("modeStatus");
+        const serverStatus = document.getElementById("serverStatus");
+        fetch(`${serverApi}/status`).then((response) => response.json()).then((payload) => {
+          serverStatus.textContent = payload.online
+            ? `Aevora Server connected at ${payload.baseUrl}. Updates and repository metadata are available.`
+            : `Aevora Repository Offline at ${payload.baseUrl}. Debian Official applications remain available through normal internet access.`;
+        }).catch(() => { serverStatus.textContent = "Aevora Repository Offline. Debian Official applications remain available through normal internet access."; });
+
+        const operationLabels = { install: "Installing", remove: "Removing", update: "Updating" };
+        async function runOperation(card, pkg, operation) {
+          const status = card.querySelector(".package-status");
+          card.dataset.busy = "true";
+          status.textContent = `${operationLabels[operation]}…`;
+          try {
+            const response = await fetch(`${api}/${operation}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: pkg.id, architecture: "amd64" }),
+            });
+            const body = await response.json();
+            if (!response.ok) throw new Error(body.message || "APT rejected the operation.");
+            status.textContent = body.state || "Operation completed.";
+            await loadPackages();
+          } catch (error) {
+            status.textContent = `Failed: ${error.message}`;
+            card.dataset.busy = "false";
+          }
+        }
+
+        async function loadPackages() {
+          const response = await fetch(`${api}/packages`);
+          if (!response.ok) throw new Error("Package service unavailable.");
+          const payload = await response.json();
+          const development = payload.mode === "development";
+          modeStatus.textContent = payload.message;
+          grid.replaceChildren(...payload.packages.map((pkg) => {
+            const card = document.createElement("article");
+            card.className = "ui-card package-card";
+            const source = pkg.source === "aevora" ? "Aevora Repository" : "Debian Official";
+            card.innerHTML = `<p class="package-source">${source}</p><h2></h2><p class="sub package-description"></p><p class="package-meta">${pkg.category}<br>Package: ${pkg.aptPackage}<br>Architecture: ${pkg.architecture.join(", ")}</p><div class="package-actions"></div><p class="package-status"></p>`;
+            card.querySelector("h2").textContent = pkg.name;
+            card.querySelector(".package-description").textContent = pkg.description;
+            const actions = card.querySelector(".package-actions");
+            const operations = pkg.installed
+              ? [{ operation: "update", label: pkg.updateAvailable ? "Update available" : "Check/update" }, ...(pkg.removable ? [{ operation: "remove", label: "Remove" }] : [])]
+              : [{ operation: "install", label: "Install" }];
+            operations.forEach(({ operation, label }) => {
+              const button = document.createElement("button");
+              button.className = operation === "remove" ? "ui-button" : "ui-button ui-button--primary";
+              button.type = "button";
+              button.textContent = label;
+              button.disabled = development || (operation === "install" && !pkg.installable);
+              button.addEventListener("click", () => runOperation(card, pkg, operation));
+              actions.append(button);
+            });
+            card.querySelector(".package-status").textContent = pkg.state;
+            return card;
+          }));
+        }
+        loadPackages().catch(() => {
+          modeStatus.textContent = "Development Mode — Native package installation is available inside Aevora OS.";
+          grid.innerHTML = '<p class="sub">Start services/package-manager/installer.py to load the approved package catalog.</p>';
+        });
+      })();
+    </script>
+  </body>
+</html>

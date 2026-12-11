@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Aevora
+Description=Aevora OS developer preview startup splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/aevora
+ScriptFile=/usr/share/plymouth/themes/aevora/aevora.script

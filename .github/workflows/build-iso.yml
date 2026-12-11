@@ -1,0 +1,125 @@
+name: Aevora ISO worker
+run-name: Aevora OS build (${{ inputs.profile }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Aevora image profile
+        required: true
+        type: choice
+        options:
+          - minimal
+          - full
+        default: minimal
+      version:
+        description: Product version for the image
+        required: true
+        type: string
+        default: "1.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aevora-iso-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    name: Build and verify on Debian 13
+    runs-on: [self-hosted, linux, x64, aevora-iso-build]
+    environment: aevora-iso-build
+    timeout-minutes: 360
+    steps:
+      - name: Check out trusted main branch source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Validate release parameters
+        shell: bash
+        env:
+          AEVORA_PRODUCT_VERSION: ${{ inputs.version }}
+        run: |
+          set -Eeuo pipefail
+          if [[ ! "$AEVORA_PRODUCT_VERSION" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] ||
+             (( ${#AEVORA_PRODUCT_VERSION} > 20 )); then
+            echo "Version must contain two to four numeric segments and be at most 20 characters." >&2
+            exit 2
+          fi
+
+      - name: Confirm worker operating system and resources
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          . /etc/os-release
+          test "${ID:-}" = debian
+          test "${VERSION_CODENAME:-}" = trixie
+          test "$(dpkg --print-architecture)" = amd64
+          printf 'Worker: %s (%s)\n' "$PRETTY_NAME" "$(dpkg --print-architecture)"
+          printf '\nDisk space:\n'
+          df -hT "$GITHUB_WORKSPACE/iso"
+          printf '\nFree inodes:\n'
+          df -Pi "$GITHUB_WORKSPACE/iso"
+          printf '\nCPU and memory:\n'
+          nproc
+          free -h
+
+      - name: Build selected edition and verify ISO
+        id: build
+        shell: bash
+        env:
+          AEVORA_PROFILE: ${{ inputs.profile }}
+          AEVORA_PRODUCT_VERSION: ${{ inputs.version }}
+        run: |
+          set -Eeuo pipefail
+          sudo -n scripts/build-all.sh \
+            --profile "$AEVORA_PROFILE" \
+            --version "$AEVORA_PRODUCT_VERSION"
+
+      - name: Collect read-only failure diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/aevora-diagnostics"
+          scripts/diagnose-build.sh --output-dir "$RUNNER_TEMP/aevora-diagnostics"
+
+      - name: Write build summary
+        if: always()
+        shell: bash
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          AEVORA_PROFILE: ${{ inputs.profile }}
+        run: |
+          set -Eeuo pipefail
+          {
+            printf '# Aevora ISO worker result\n\n'
+            printf -- '- Result: `%s`\n' "$BUILD_OUTCOME"
+            printf -- '- Profile: `%s`\n' "$AEVORA_PROFILE"
+            printf -- '- Runner: Debian 13 (Trixie), amd64\n'
+            printf -- '- ISO files are included only when the build produced and verified them.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload verified ISO, checksums, and build notes
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: aevora-os-${{ github.run_id }}-${{ inputs.profile }}
+          path: |
+            iso/dist/**
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build logs and failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: aevora-os-logs-${{ github.run_id }}
+          path: |
+            iso/logs/**
+            ${{ runner.temp }}/aevora-diagnostics/**
+          if-no-files-found: warn
+          retention-days: 30

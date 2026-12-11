@@ -1,0 +1,9 @@
+# Shared packages placed in the ISO's offline package repository.
+# Calamares installs the GRUB package that matches the firmware mode used to
+# boot the installer. BIOS and UEFI alternatives are listed in separate
+# .list.binary files because live-build resolves each file with its own
+# --download-only APT transaction.
+efibootmgr
+cryptsetup
+cryptsetup-initramfs
+keyutils

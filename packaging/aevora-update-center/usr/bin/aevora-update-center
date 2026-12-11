@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+readonly API_APT_BASE="https://aevora-release-hub.replit.app/api/apt"
+readonly API_BASE="https://aevora-release-hub.replit.app/api"
+readonly KEYRING="/usr/share/keyrings/aevora-archive-keyring.gpg"
+readonly EXPECTED_KEY_FINGERPRINT="B4310D3D3B0707E18D77A16757705B1107FCDACD"
+readonly SOURCE_FILE="/etc/apt/sources.list.d/aevora.sources"
+readonly CONFIG_FILE="/etc/aevora-update-center.conf"
+
+usage() {
+  cat <<'EOF'
+Aevora Update Center
+
+Commands:
+  configure [CHANNEL] [SUITE]
+  check
+  install PACKAGE[=VERSION]
+
+Configure the signed Aevora Release Hub; defaults are stable and trixie.
+Install accepts Aevora package names only and never permits downgrades.
+EOF
+}
+
+valid_channel() {
+  [[ "$1" =~ ^(stable|beta|development)$ ]]
+}
+
+valid_suite() {
+  [[ "$1" =~ ^[a-z0-9][a-z0-9.+-]{0,63}$ ]]
+}
+
+verify_keyring() {
+  [[ -f "$KEYRING" && ! -L "$KEYRING" ]] || {
+    echo "The pinned Aevora Release Hub keyring is missing." >&2
+    return 1
+  }
+  local fingerprints
+  fingerprints="$(gpg --batch --no-options --show-keys --with-colons --fingerprint "$KEYRING" |
+    awk -F: '$1 == "fpr" { print toupper($10) }')" || return 1
+  [[ "$fingerprints" == "$EXPECTED_KEY_FINGERPRINT" ]] || {
+    echo "The Aevora Release Hub keyring fingerprint does not match the pinned key." >&2
+    return 1
+  }
+}
+
+write_configuration() {
+  local channel="$1" suite="$2" source_tmp config_tmp
+  source_tmp="$(mktemp /etc/apt/sources.list.d/.aevora.sources.XXXXXX)"
+  config_tmp="$(mktemp /etc/.aevora-update-center.conf.XXXXXX)"
+  cleanup() {
+    rm -f -- "$source_tmp" "$config_tmp"
+  }
+  trap cleanup RETURN
+
+  cat >"$source_tmp" <<EOF
+Types: deb
+URIs: ${API_APT_BASE}/${channel}/
+Suites: ${suite}
+Components: main
+Architectures: amd64 arm64
+Signed-By: ${KEYRING}
+EOF
+  chmod 0644 "$source_tmp"
+  chown root:root "$source_tmp"
+
+  printf 'API_BASE=%s\nCHANNEL=%s\nSUITE=%s\n' \
+    "$API_BASE" "$channel" "$suite" >"$config_tmp"
+  chmod 0644 "$config_tmp"
+  chown root:root "$config_tmp"
+
+  mv -fT -- "$source_tmp" "$SOURCE_FILE"
+  mv -fT -- "$config_tmp" "$CONFIG_FILE"
+  trap - RETURN
+}
+
+case "${1:-}" in
+  configure)
+    (($# <= 3)) || { usage >&2; exit 2; }
+    channel="${2:-stable}"
+    suite="${3:-trixie}"
+    valid_channel "$channel" || { echo "Invalid channel." >&2; exit 1; }
+    valid_suite "$suite" || { echo "Invalid Debian suite." >&2; exit 1; }
+    architecture="$(dpkg --print-architecture)"
+    [[ "$architecture" == amd64 || "$architecture" == arm64 ]] || {
+      echo "The Release Hub supports amd64 and arm64 systems only." >&2
+      exit 1
+    }
+    [[ "$EUID" -eq 0 ]] || {
+      echo "Run configure with sudo." >&2
+      exit 1
+    }
+    verify_keyring
+    install -d -o root -g root -m 0755 /etc/apt/sources.list.d
+    write_configuration "$channel" "$suite"
+    if [[ -d /run/systemd/system ]]; then
+      systemctl enable --now aevora-update-center.timer
+    else
+      systemctl --root=/ enable aevora-update-center.timer
+    fi
+    echo "Configured the pinned Aevora ${channel} repository for ${suite}."
+    echo "Periodic update checks are enabled; packages are never installed automatically."
+    ;;
+  check)
+    if [[ "$EUID" -eq 0 ]]; then
+      /usr/libexec/aevora-update-center/check-updates
+    else
+      sudo /usr/libexec/aevora-update-center/check-updates
+    fi
+    ;;
+  install)
+    (($# == 2)) || { usage >&2; exit 2; }
+    package_spec="$2"
+    [[ "$package_spec" =~ ^aevora-[a-z0-9][a-z0-9+.-]{0,119}(=[0-9A-Za-z.+:~-]{1,64})?$ ]] || {
+      echo "Use an Aevora package name and an optional Debian version." >&2
+      exit 1
+    }
+    verify_keyring
+    if [[ "$EUID" -eq 0 ]]; then
+      apt-get update -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15
+      apt-get install -- "$package_spec"
+    else
+      sudo apt-get update -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15
+      sudo apt-get install -- "$package_spec"
+    fi
+    ;;
+  -h|--help)
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac

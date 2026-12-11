@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Aevora Hardware Summary
+Comment=Processor, memory, storage, network and graphics detected on this computer
+Exec=aevora-welcome --hardware
+TryExec=aevora-welcome
+Icon=aevora
+Terminal=false
+Categories=System;Monitor;

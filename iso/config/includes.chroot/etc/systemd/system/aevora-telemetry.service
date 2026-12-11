@@ -1,0 +1,19 @@
+[Unit]
+Description=Aevora read-only hardware telemetry
+After=local-fs.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/default/aevora
+ExecStart=/usr/bin/python3 -u /opt/aevora/services/system-telemetry/telemetry.py
+Restart=on-failure
+RestartSec=2
+User=root
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=false
+
+[Install]
+WantedBy=multi-user.target

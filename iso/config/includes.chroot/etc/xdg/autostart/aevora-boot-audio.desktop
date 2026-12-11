@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Aevora startup sound
+Comment=Play the Aevora OS boot identity when the desktop session begins
+Exec=/opt/aevora/scripts/play-boot-audio.sh
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=1

@@ -1,0 +1,10 @@
+# Scope policy: lint-shell.sh discovers tracked executable files anywhere in
+# the repository when their shebang invokes sh, bash, dash, ksh, zsh, or ash.
+# This includes release/build hooks outside scripts/ while excluding generated
+# output and dependency trees that are not tracked entrypoints.
+#
+# Do not force one shell dialect here. ShellCheck reads each entrypoint's
+# shebang, so POSIX hooks and Bash helpers are checked with the right rules.
+
+# The validation command uses -x so ShellCheck follows intentional host-file
+# sources such as /etc/os-release instead of treating them as missing inputs.

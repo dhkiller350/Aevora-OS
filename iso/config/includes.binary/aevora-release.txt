@@ -1,0 +1,4 @@
+Aevora OS 1.0 (Debian 13 Trixie base, amd64)
+Verify this image against the published SHA256SUMS file before writing it to
+removable media. A detached SHA256SUMS.asc signature is published only for
+signed releases.

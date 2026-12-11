@@ -1,0 +1,24 @@
+[Unit]
+Description=Aevora configuration service
+After=network.target local-fs.target
+
+[Service]
+Type=simple
+User=aevora
+Group=aevora
+WorkingDirectory=/opt/aevora
+Environment=PYTHONUNBUFFERED=1
+Environment=AEVORA_CONFIG_DB=/var/lib/aevora/config.db
+ExecStart=/usr/bin/python3 /opt/aevora/services/config/configuration.py
+Restart=on-failure
+RestartSec=2s
+StateDirectory=aevora
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/aevora
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

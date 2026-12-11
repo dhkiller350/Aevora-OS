@@ -1,0 +1,22 @@
+[Unit]
+Description=Aevora Developer Preview local web server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aevora
+Group=aevora
+WorkingDirectory=/opt/aevora
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m http.server 4173 --bind 127.0.0.1 --directory /opt/aevora
+Restart=on-failure
+RestartSec=2s
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

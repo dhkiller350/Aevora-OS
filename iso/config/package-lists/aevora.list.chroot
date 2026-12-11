@@ -1,0 +1,95 @@
+# Aevora OS 1.0 — Debian 13 (Trixie) amd64 live image.
+# Keep this list explicit: package additions should be reviewed as part of the
+# image definition rather than arriving indirectly through a desktop task.
+# Every name here was checked against the official Trixie main, contrib and
+# non-free-firmware package indexes. Obsolete names such as policykit-1 and
+# dnsutils no longer exist in Trixie and make live-build fail.
+
+# Kernel and live system
+linux-image-amd64
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+grub-pc-bin
+grub-efi-amd64-bin
+efibootmgr
+
+# Desktop session and login
+xfce4
+xfce4-goodies
+xorg
+xserver-xorg-video-all
+xserver-xorg-input-all
+lightdm
+lightdm-gtk-greeter
+desktop-base
+greybird-gtk-theme
+elementary-xfce-icon-theme
+plymouth
+plymouth-themes
+pipewire
+pipewire-audio
+pipewire-pulse
+pulseaudio-utils
+wireplumber
+pavucontrol
+dbus-x11
+polkitd
+pkexec
+mate-polkit
+udisks2
+gvfs
+gvfs-backends
+spice-vdagent
+
+# Installer (Debian's Calamares module chain, Aevora branding)
+calamares
+calamares-settings-debian
+
+# Networking, Bluetooth and firmware
+network-manager
+network-manager-gnome
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-misc-nonfree
+wireless-regdb
+wpasupplicant
+rfkill
+bluez
+blueman
+
+# Desktop applications
+firefox-esr
+xfce4-terminal
+mousepad
+galculator
+file-roller
+thunar-archive-plugin
+xfce4-taskmanager
+gnome-disk-utility
+gparted
+packagekit
+package-update-indicator
+gnome-package-updater
+adwaita-icon-theme
+fonts-dejavu
+
+# Aevora Welcome Center and App Center (native GTK applications)
+python3
+python3-gi
+gir1.2-gtk-3.0
+
+# Local Aevora services and diagnostics
+python3-venv
+sqlite3
+ca-certificates
+curl
+less
+procps
+iproute2
+iputils-ping
+bind9-dnsutils
+util-linux

@@ -1,0 +1,23 @@
+[Unit]
+Description=Aevora App Center package metadata service
+After=network.target local-fs.target
+
+[Service]
+Type=simple
+User=aevora-packages
+Group=aevora-packages
+WorkingDirectory=/opt/aevora
+Environment=PYTHONUNBUFFERED=1
+Environment=AEVORA_PACKAGE_MODE=native
+ExecStart=/usr/bin/python3 /opt/aevora/services/package-manager/installer.py
+Restart=on-failure
+RestartSec=2s
+PrivateTmp=true
+ProtectHome=true
+# pkexec needs setuid; APT and dpkg need writable /usr, /etc and /var
+# after authorization. The dedicated account has no direct write access.
+NoNewPrivileges=false
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Aevora OS desktop prototype" />
+    <title>Aevora OS Desktop</title>
+    <link rel="stylesheet" href="../ui/tokens.css" />
+    <link rel="stylesheet" href="../ui/components.css" />
+    <link rel="stylesheet" href="./desktop.css" />
+  </head>
+  <body>
+    <main class="desktop" aria-label="Aevora desktop">
+      <div class="desktop__wallpaper"></div>
+
+      <header class="system-bar">
+        <div class="system-bar__brand">
+          <button class="brand-mark" id="menuButton" type="button" aria-label="Open system menu">A</button>
+          <span class="brand-name">aevora</span>
+          <span class="brand-divider"></span>
+          <span class="brand-context">workstation</span>
+        </div>
+        <div class="system-bar__status">
+          <button class="status-button" id="networkButton" type="button" aria-label="Network status">
+            <span class="status-glyph status-glyph--network" aria-hidden="true"></span><span id="networkStatusText">Checking network…</span>
+          </button>
+          <button class="status-button" id="serverButton" type="button" aria-label="Aevora server status">
+            <span class="status-glyph status-glyph--network" aria-hidden="true"></span><span id="serverStatusText">Pi checking…</span>
+          </button>
+          <button class="status-button" id="volumeButton" type="button" aria-label="Volume status">
+            <span class="status-glyph status-glyph--volume" aria-hidden="true"></span><span id="volumeStatusText">Audio unavailable</span>
+          </button>
+          <button class="status-button" id="batteryButton" type="button" aria-label="Battery status">
+            <span class="status-glyph status-glyph--battery" aria-hidden="true"></span><span id="batteryStatusText">Battery unavailable</span>
+          </button>
+          <button class="clock" id="clock" type="button" aria-label="Open calendar">--:--</button>
+        </div>
+        <div class="ui-menu system-menu" id="systemMenu" hidden>
+          <button class="ui-menu__item" data-menu-action="search" type="button">Open Aevora Search</button>
+          <button class="ui-menu__item" data-menu-action="install" type="button">Install Aevora OS</button>
+          <button class="ui-menu__item" data-menu-action="theme" type="button">Toggle appearance</button>
+          <button class="ui-menu__item" data-menu-action="about" type="button">About Aevora OS</button>
+        </div>
+      </header>
+
+      <section class="desktop__surface" id="desktopSurface">
+        <div class="desktop__icons" id="desktopIcons" aria-label="Desktop applications"></div>
+        <div class="window-layer" id="windowLayer"></div>
+      </section>
+
+      <aside class="notification-stack" data-notification-stack aria-live="polite"></aside>
+
+      <section class="launcher" id="launcher" hidden aria-label="Application launcher">
+        <div class="launcher__header">
+          <div>
+            <p class="eyebrow">Aevora workspace</p>
+            <h1>What do you want to open?</h1>
+          </div>
+          <button class="ui-button ui-button--icon" id="closeLauncher" type="button" aria-label="Close launcher">×</button>
+        </div>
+        <label class="launcher__search">
+          <span class="search-glyph" aria-hidden="true"></span>
+          <input class="ui-input" id="launcherSearch" type="search" placeholder="Search installed applications" autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="launcher__content">
+          <div class="launcher__section">
+            <div class="section-heading">
+              <span>Favorites</span>
+              <span class="section-count" id="favoriteCount">0</span>
+            </div>
+            <div class="app-grid" id="favoriteApps"></div>
+          </div>
+          <div class="launcher__section">
+            <div class="section-heading">
+              <span>Applications</span>
+              <span class="section-count" id="appCount">0</span>
+            </div>
+            <div class="category-row" id="categoryRow"></div>
+            <div class="app-grid" id="appGrid"></div>
+          </div>
+          <div class="launcher__section launcher__section--recent">
+            <div class="section-heading"><span>Recent</span></div>
+            <div class="recent-list" id="recentApps"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="taskbar">
+        <button class="launcher-button" id="launcherButton" type="button" aria-label="Open application launcher">
+          <span class="launcher-orbit" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Launcher</span>
+        </button>
+        <div class="taskbar__windows" id="taskbarWindows" aria-label="Open windows"></div>
+        <div class="taskbar__utilities">
+          <button class="ui-button ui-button--icon" id="themeButton" type="button" aria-label="Toggle light and dark mode">
+            <span class="theme-glyph" aria-hidden="true"></span>
+          </button>
+          <button class="ui-button ui-button--icon" id="notificationButton" type="button" aria-label="Show notifications">
+            <span class="bell-glyph" aria-hidden="true"></span>
+          </button>
+        </div>
+      </footer>
+    </main>
+
+    <div class="dialog-host" id="dialogHost" hidden></div>
+
+    <script src="../ui/components.js"></script>
+    <script src="./desktop.js"></script>
+  </body>
+</html>

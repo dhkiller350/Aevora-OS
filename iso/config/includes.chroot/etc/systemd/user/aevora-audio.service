@@ -1,0 +1,18 @@
+[Unit]
+Description=Aevora PipeWire audio bridge
+After=pipewire.socket wireplumber.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/aevora
+Environment=XDG_RUNTIME_DIR=/run/user/%U
+Environment=PIPEWIRE_RUNTIME_DIR=/run/user/%U
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%U/bus
+ExecStart=/usr/bin/python3 -u /opt/aevora/services/audio/audio_service.py
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,3 @@
+# BIOS bootloader package and dependencies for offline Calamares installation.
+# Keep mutually exclusive BIOS/UEFI GRUB packages in separate binary lists.
+grub-pc

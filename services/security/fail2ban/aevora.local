@@ -1,0 +1,18 @@
+[DEFAULT]
+bantime = 1h
+findtime = 10m
+maxretry = 5
+backend = systemd
+action = nftables-multiport
+
+[sshd]
+enabled = true
+port = ssh
+logpath = %(sshd_log)s
+
+[recidive]
+enabled = true
+logpath = /var/log/fail2ban.log
+findtime = 1d
+bantime = 1w
+maxretry = 5

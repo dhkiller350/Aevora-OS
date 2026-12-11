@@ -1,0 +1,1 @@
+"""Native PipeWire/PulseAudio integration for Aevora OS."""

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Aevora Welcome Center
+Comment=Show the Aevora OS welcome window
+Exec=aevora-welcome --autostart
+TryExec=aevora-welcome
+Icon=aevora
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3

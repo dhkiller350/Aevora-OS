@@ -1,0 +1,5 @@
+AEVORA OS 1.0
+Debian 13 Trixie / amd64
+
+Live system: boot the default entry to try Aevora without installing.
+Build source: iso/config/

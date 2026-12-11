@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+readonly CONFIG="/etc/aevora-update-center.conf"
+readonly PINNED_API_BASE="https://aevora-release-hub.replit.app/api"
+
+fail() {
+  printf '[aevora-update-center] ERROR: %s\n' "$*" >&2
+  exit 1
+}
+
+[[ "$EUID" -eq 0 ]] || fail "the system update check must run as root."
+[[ -f "$CONFIG" && ! -L "$CONFIG" ]] || fail "configure the Aevora repository before checking for updates."
+read -r owner mode < <(stat -c '%u %a' "$CONFIG")
+[[ "$owner" == 0 && "$mode" =~ ^[0-7]{3,4}$ ]] || fail "update configuration must be a root-owned regular file."
+(( (8#$mode & 0022) == 0 )) || fail "update configuration must not be group- or world-writable."
+
+api_base=""
+channel=""
+suite=""
+while IFS='=' read -r key value; do
+  case "$key" in
+    API_BASE)
+      [[ -z "$api_base" && "$value" == "$PINNED_API_BASE" ]] || fail "invalid API endpoint in update configuration."
+      api_base="$value"
+      ;;
+    CHANNEL)
+      [[ -z "$channel" && "$value" =~ ^(stable|beta|development)$ ]] || fail "invalid channel in update configuration."
+      channel="$value"
+      ;;
+    SUITE)
+      [[ -z "$suite" && "$value" =~ ^[a-z0-9][a-z0-9.+-]{0,63}$ ]] || fail "invalid Debian suite in update configuration."
+      suite="$value"
+      ;;
+    *)
+      fail "unknown setting in update configuration."
+      ;;
+  esac
+done < "$CONFIG"
+[[ -n "$api_base" && -n "$channel" && -n "$suite" ]] || fail "update configuration is incomplete."
+
+apt-get update -qq -o Acquire::Retries=0 \
+  -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15
+architecture="$(dpkg --print-architecture)"
+updates_json="$(
+  curl --fail --silent --show-error --proto '=https' \
+    --connect-timeout 5 --max-time 20 --max-filesize 1048576 \
+    --get "${api_base}/updates/latest" \
+    --data-urlencode "channel=${channel}" \
+    --data-urlencode "suite=${suite}" \
+    --data-urlencode "architecture=${architecture}"
+)" || fail "could not query the Aevora update list."
+
+jq -e '
+  type == "array" and all(.[]; type == "object"
+    and (.packageName | type == "string" and test("^aevora-[a-z0-9][a-z0-9+.-]{0,119}$"))
+    and (.version | type == "string" and test("^[0-9][A-Za-z0-9.+:~-]{0,63}$")))
+' >/dev/null <<<"$updates_json" || fail "the release hub returned an invalid update list."
+
+declare -a available_updates=()
+while IFS=$'\t' read -r package version; do
+  installed_version="$(dpkg-query -W -f='${Version}' "$package" 2>/dev/null || true)"
+  if [[ -z "$installed_version" ]] || dpkg --compare-versions "$version" gt "$installed_version"; then
+    available_updates+=("${package} ${installed_version:-not installed} -> ${version}")
+  fi
+done < <(jq -r '.[] | [.packageName, .version] | @tsv' <<<"$updates_json")
+
+if ((${#available_updates[@]} == 0)); then
+  logger -t aevora-update-center "No updates are available."
+  echo "Aevora OS is up to date."
+  exit 0
+fi
+
+logger -t aevora-update-center "Updates are available."
+updates="$(printf '%s\n' "${available_updates[@]}")"
+printf 'Aevora updates available:\n%s\n' "$updates"
+command -v notify-send >/dev/null 2>&1 || exit 0
+summary="$(printf '%s\n' "$updates" | head -n 6)"
+
+while read -r _session_id uid _rest; do
+  [[ "$uid" =~ ^[0-9]+$ && "$uid" -ge 1000 ]] || continue
+  username="$(getent passwd "$uid" | cut -d: -f1)"
+  [[ -n "$username" && -S "/run/user/${uid}/bus" ]] || continue
+  runuser -u "$username" -- env \
+    XDG_RUNTIME_DIR="/run/user/${uid}" \
+    DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${uid}/bus" \
+    notify-send --urgency=normal \
+      "Aevora OS updates available" \
+      "$summary\n\nInstall a selected package with: aevora-update-center install PACKAGE"
+done < <(loginctl list-sessions --no-legend 2>/dev/null || true)

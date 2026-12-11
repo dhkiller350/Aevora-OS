@@ -1,0 +1,61 @@
+#!/bin/sh
+# Aevora OS identity and branding for every build profile.
+# Runs inside the live-build chroot after packages and includes are in place.
+set -eu
+
+warn() { echo "[aevora-branding] WARNING: $*" >&2; }
+
+# OS release identification. /usr/lib/os-release belongs to base-files, so it
+# is diverted rather than overwritten; package upgrades keep the Aevora file.
+if [ "$(dpkg-divert --truename /usr/lib/os-release)" = /usr/lib/os-release ]; then
+    dpkg-divert --quiet --local --rename --add \
+        --divert /usr/lib/os-release.debian /usr/lib/os-release
+fi
+cat > /usr/lib/os-release <<'EOF'
+PRETTY_NAME="Aevora OS 1.0"
+NAME="Aevora OS"
+VERSION_ID="1.0"
+VERSION="1.0 (Trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_CODENAME=trixie
+ID=aevora
+ID_LIKE=debian
+LOGO=aevora
+EOF
+chmod 0644 /usr/lib/os-release
+ln -sf ../usr/lib/os-release /etc/os-release
+printf 'Aevora OS 1.0 \\n \\l\n\n' > /etc/issue
+printf 'Aevora OS 1.0\n' > /etc/issue.net
+
+# Default desktop wallpaper for every XFCE monitor name via desktop-base's
+# alternative (the xfconf default only covers the first monitor name).
+link="$(update-alternatives --query desktop-background 2>/dev/null | sed -n 's/^Link: //p')"
+if [ -n "$link" ]; then
+    update-alternatives --install "$link" desktop-background \
+        /usr/share/backgrounds/aevora/aevora-home-wallpaper.png 90
+    update-alternatives --set desktop-background \
+        /usr/share/backgrounds/aevora/aevora-home-wallpaper.png
+else
+    warn "desktop-base wallpaper alternative is unavailable; using xfconf default only."
+fi
+
+# Boot splash.
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    plymouth-set-default-theme aevora || warn "could not select the Aevora Plymouth theme."
+fi
+
+# Installer branding: switch only the branding key of Debian's Calamares
+# settings so Debian's tested module sequence stays authoritative.
+settings=/etc/calamares/settings.conf
+if [ -f "$settings" ] && [ -f /usr/share/calamares/branding/aevora/branding.desc ]; then
+    sed -i 's/^branding:.*/branding: aevora/' "$settings"
+    grep -q '^branding: aevora$' "$settings" || { echo "Calamares branding was not applied" >&2; exit 1; }
+fi
+launcher=/usr/share/applications/calamares-install-debian.desktop
+if [ -f "$launcher" ]; then
+    sed -i 's/^Name=.*/Name=Install Aevora OS/; s/^Icon=.*/Icon=aevora/' "$launcher"
+fi
+
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache --force --quiet /usr/share/icons/hicolor || true
+fi

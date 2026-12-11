@@ -1,0 +1,27 @@
+[Unit]
+Description=Aevora Raspberry Pi server gateway
+After=network-online.target aevora-config.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aevora
+Group=aevora
+WorkingDirectory=/opt/aevora
+Environment=PYTHONUNBUFFERED=1
+Environment=AEVORA_CONFIG_DB=/var/lib/aevora/config.db
+Environment=AEVORA_SERVER_URL=http://10.0.0.7:8080
+Environment=AEVORA_SERVER_GATEWAY_PORT=5090
+ExecStart=/usr/bin/python3 /opt/aevora/services/aevora-server/server_gateway.py
+Restart=on-failure
+RestartSec=2s
+StateDirectory=aevora
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/aevora
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

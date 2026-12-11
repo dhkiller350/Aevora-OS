@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+import sys
+
+sys.path.insert(0, "/usr/lib/aevora/native")
+from aevora_native.appcenter import main  # noqa: E402
+
+main()

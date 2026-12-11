@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Aevora App Center
+Comment=Install curated applications from the Debian archive
+Exec=aevora-app-center
+TryExec=aevora-app-center
+Icon=aevora
+Terminal=false
+Categories=System;PackageManager;

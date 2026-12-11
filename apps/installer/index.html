@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="aevora-installer-api" content="http://127.0.0.1:5100" />
+    <title>Install Aevora OS</title>
+    <link rel="stylesheet" href="../ui/tokens.css" />
+    <link rel="stylesheet" href="../ui/components.css" />
+    <style>
+      body { margin: 0; background: var(--bg); color: var(--text); }
+      .installer { max-width: 820px; margin: 0 auto; padding: 28px clamp(18px, 5vw, 52px); }
+      h1 { font-family: var(--font-display); font-size: clamp(30px, 5vw, 48px); letter-spacing: -.06em; margin: 0; }
+      .subtitle { color: var(--text-muted); line-height: 1.6; max-width: 650px; }
+      .notice { border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin: 24px 0; background: var(--surface); }
+      .notice strong { display: block; margin-bottom: 6px; }
+      .check-list { display: grid; gap: 8px; margin: 18px 0 26px; }
+      .check { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding: 10px 0; }
+      .check-copy { display: grid; gap: 3px; }
+      .check-detail { color: var(--text-muted); font-size: 12px; }
+      .check-status { font-size: 11px; letter-spacing: .08em; font-weight: 700; }
+      .check-status[data-status="PASS"] { color: var(--success); }
+      .check-status[data-status="WARNING"] { color: var(--warning); }
+      .check-status[data-status="FAIL"] { color: var(--danger); }
+      .check-status[data-status="NOT APPLICABLE"] { color: var(--text-muted); }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .status-line { min-height: 24px; color: var(--text-muted); font-size: 13px; }
+      .development { display: inline-flex; color: var(--warning); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <main class="installer">
+      <p class="eyebrow">Aevora OS installer</p>
+      <h1>Install Aevora OS</h1>
+      <p class="subtitle">Aevora can run from USB without touching your internal disks. Installation is always deliberate and opens the real Calamares Linux installer only after you choose to continue.</p>
+      <p class="development" id="modeLabel">Checking runtime mode…</p>
+      <section class="notice">
+        <strong>Before you install</strong>
+        <span>Run the hardware and installation test first. The Raspberry Pi server is optional and never controls normal internet traffic or blocks installation when offline.</span>
+      </section>
+      <div class="check-list" id="checkList"><p class="status-line">No test has run yet.</p></div>
+      <p class="status-line" id="statusLine" aria-live="polite">Ready to test this computer.</p>
+      <div class="actions">
+        <button class="ui-button ui-button--primary" id="testButton" type="button">Run Pre-Install Test</button>
+        <button class="ui-button" id="skipButton" type="button">Continue Without Testing</button>
+        <button class="ui-button" id="launchButton" type="button" disabled>Continue to Installer</button>
+        <button class="ui-button" id="cancelButton" type="button">Cancel</button>
+      </div>
+    </main>
+    <script>
+      (() => {
+        const api = document.querySelector('meta[name="aevora-installer-api"]').content;
+        const modeLabel = document.getElementById("modeLabel");
+        const checkList = document.getElementById("checkList");
+        const statusLine = document.getElementById("statusLine");
+        const testButton = document.getElementById("testButton");
+        const skipButton = document.getElementById("skipButton");
+        const launchButton = document.getElementById("launchButton");
+        const cancelButton = document.getElementById("cancelButton");
+        let installerAvailable = false;
+
+        const escapeText = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;",
+        })[character]);
+
+        function renderChecks(checks) {
+          checkList.replaceChildren(...checks.map((check) => {
+            const row = document.createElement("div");
+            row.className = "check";
+            row.innerHTML = `<div class="check-copy"><strong>${escapeText(check.name)}</strong><span class="check-detail">${escapeText(check.detail)}</span></div><span class="check-status" data-status="${escapeText(check.status)}">${escapeText(check.status)}</span>`;
+            return row;
+          }));
+        }
+
+        async function loadStatus() {
+          try {
+            const response = await fetch(`${api}/status`);
+            const payload = await response.json();
+             installerAvailable = Boolean(payload.installerAvailable && payload.live);
+            modeLabel.textContent = payload.mode === "development" ? "Development mode · hardware results are not real scans" : "Native Linux mode";
+             launchButton.disabled = !installerAvailable;
+             if (!payload.live) {
+               modeLabel.textContent = "Installed mode · installation is disabled outside Aevora live media";
+               launchButton.hidden = true;
+             }
+          } catch {
+            modeLabel.textContent = "Installer service offline";
+            launchButton.disabled = true;
+          }
+        }
+
+        async function runTest() {
+          testButton.disabled = true;
+          statusLine.textContent = "Running read-only hardware and installation checks…";
+          try {
+            const response = await fetch(`${api}/preinstall`, { method: "POST" });
+            const payload = await response.json();
+            renderChecks(payload.checks);
+            statusLine.textContent = payload.overall;
+            launchButton.disabled = !payload.canContinue || !installerAvailable;
+          } catch (error) {
+            statusLine.textContent = `Test unavailable: ${error.message}`;
+          } finally {
+            testButton.disabled = false;
+          }
+        }
+
+        skipButton.addEventListener("click", () => {
+          statusLine.textContent = installerAvailable
+            ? "Testing skipped. Review the disk selection carefully in Calamares before committing changes."
+            : "Testing skipped, but Calamares is not available in this environment.";
+          launchButton.disabled = !installerAvailable;
+        });
+        testButton.addEventListener("click", runTest);
+        launchButton.addEventListener("click", async () => {
+          launchButton.disabled = true;
+          statusLine.textContent = "Starting the native installer…";
+          const response = await fetch(`${api}/launch`, { method: "POST" });
+          const payload = await response.json();
+          statusLine.textContent = response.ok ? "Calamares started. Follow its disk-selection safety prompts." : payload.message;
+          if (!response.ok) launchButton.disabled = false;
+        });
+        cancelButton.addEventListener("click", () => {
+          statusLine.textContent = "Installation cancelled. Aevora is still running from the current session.";
+        });
+        loadStatus();
+      })();
+    </script>
+  </body>
+</html>

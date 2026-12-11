@@ -1,0 +1,23 @@
+[Unit]
+Description=Aevora Files service
+After=network.target local-fs.target
+
+[Service]
+Type=simple
+User=aevora
+Group=aevora
+WorkingDirectory=/opt/aevora
+Environment=PYTHONUNBUFFERED=1
+Environment=AEVORA_FILE_ROOTS=/opt/aevora/apps:/opt/aevora/services:/opt/aevora/server:/opt/aevora/database:/opt/aevora/docs:/opt/aevora/scripts:/opt/aevora/branding:/opt/aevora/iso
+ExecStart=/usr/bin/python3 /opt/aevora/services/file-manager/file_manager.py
+Restart=on-failure
+RestartSec=2s
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/aevora/apps /opt/aevora/services /opt/aevora/server /opt/aevora/database /opt/aevora/docs /opt/aevora/scripts /opt/aevora/branding /opt/aevora/iso
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

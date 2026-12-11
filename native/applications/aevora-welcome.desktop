@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Aevora Welcome Center
+Comment=Get started with Aevora OS
+Exec=aevora-welcome
+TryExec=aevora-welcome
+Icon=aevora
+Terminal=false
+Categories=System;Settings;

@@ -1,0 +1,82 @@
+#!/usr/bin/python3
+"""Narrow PolicyKit APT helper for approved Aevora catalog entries."""
+
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+CATALOG = Path("/opt/aevora/apps/packages/catalog.json")
+KEYRING = Path("/usr/share/keyrings/aevora-archive-keyring.gpg")
+PACKAGE_ID = re.compile(r"^[a-z0-9][a-z0-9+.-]{0,63}$")
+APT_PACKAGE = re.compile(r"^[a-z0-9][a-z0-9+.-]{0,127}$")
+
+
+def read_trusted_catalog():
+    # The pkexec subject is a system service, not an interactive session.
+    # Never use its (or a desktop user's) editable manifest to choose APT args.
+    for path in (CATALOG, *CATALOG.parents):
+        try:
+            metadata = path.lstat()
+        except OSError:
+            raise SystemExit("package catalog is unavailable")
+        if (path == CATALOG and not stat.S_ISREG(metadata.st_mode)) or (
+            path != CATALOG and not stat.S_ISDIR(metadata.st_mode)
+        ) or metadata.st_uid != 0 or metadata.st_mode & 0o022:
+            raise SystemExit("package catalog must be root-owned and not writable by other users")
+    try:
+        return json.loads(CATALOG.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise SystemExit("package catalog is unavailable or invalid")
+
+
+if os.geteuid() != 0 or len(sys.argv) != 3 or sys.argv[1] not in {"install", "remove", "update"}:
+    raise SystemExit("invalid package helper invocation")
+
+operation, package_id = sys.argv[1:]
+if not PACKAGE_ID.fullmatch(package_id):
+    raise SystemExit("invalid package ID")
+try:
+    payload = read_trusted_catalog()
+    manifest = next(item for item in payload["packages"] if item.get("id") == package_id)
+    apt_package = manifest["aptPackage"]
+except (KeyError, StopIteration, TypeError, ValueError):
+    raise SystemExit("package is not approved by the Aevora catalog")
+if (
+    manifest.get("type") != "apt"
+    or manifest.get("source") not in {"debian", "aevora"}
+    or manifest.get("packageUrl") != f"apt://{apt_package}"
+    or not isinstance(apt_package, str)
+    or not APT_PACKAGE.fullmatch(apt_package)
+):
+    raise SystemExit("package is not an approved APT package")
+if manifest["source"] == "aevora" and not KEYRING.is_file():
+    raise SystemExit("Aevora repository keyring is missing")
+if operation == "install" and manifest.get("installable") is not True:
+    raise SystemExit("package is not installable")
+if operation == "remove" and manifest.get("removable") is not True:
+    raise SystemExit("package removal is not approved")
+
+command = [
+    "/usr/bin/apt-get",
+    "-o", "Acquire::Retries=0",
+    "-o", "Acquire::http::Timeout=15",
+    "-o", "Acquire::https::Timeout=15",
+]
+if operation == "remove":
+    command += ["remove", "--assume-yes", apt_package]
+else:
+    command += ["install", "--no-install-recommends", "--assume-yes"]
+    if operation == "update":
+        command.append("--only-upgrade")
+    command.append(apt_package)
+# Do not run apt-get update here: an offline Aevora source must not make
+# Debian catalog installs unavailable when cached Debian indexes are present.
+result = subprocess.run(
+    command, check=False, stdin=subprocess.DEVNULL,
+    env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"},
+)
+raise SystemExit(result.returncode)

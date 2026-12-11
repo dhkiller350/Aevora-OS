@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "apps": [
+    {
+      "id": "aevora-search",
+      "name": "Aevora Search",
+      "description": "Search applications, files, settings, and commands on this device.",
+      "icon": "search",
+      "category": "System",
+      "entryPoint": "apps/search/index.html",
+      "version": "0.1.0",
+      "favorite": true
+    },
+    {
+      "id": "aevora-settings",
+      "name": "Aevora Settings",
+      "description": "Configure the Aevora system from one centralized settings store.",
+      "icon": "settings",
+      "category": "System",
+      "entryPoint": "apps/settings/index.html",
+      "version": "0.1.0",
+      "favorite": false
+    },
+    {
+      "id": "aevora-files",
+      "name": "Aevora Files",
+      "description": "Browse and safely manage files inside configured development folders.",
+      "icon": "files",
+      "category": "System",
+      "entryPoint": "apps/files/index.html",
+      "version": "0.1.0",
+      "favorite": false
+    },
+    {
+      "id": "aevora-app-center",
+      "name": "Aevora App Center",
+      "description": "Inspect Aevora package metadata and request native Linux installation when a signed source is available.",
+      "icon": "apps",
+      "category": "System",
+      "entryPoint": "apps/packages/index.html",
+      "version": "0.1.0",
+      "favorite": false
+    },
+    {
+      "id": "aevora-installer",
+      "name": "Install Aevora OS",
+      "description": "Test this computer and deliberately launch the native Calamares installer.",
+      "icon": "install",
+      "category": "System",
+      "entryPoint": "apps/installer/index.html",
+      "version": "0.1.0",
+      "favorite": false
+    },
+    {
+      "id": "aevora-hardware-test",
+      "name": "Aevora Hardware Test",
+      "description": "Run native read-only checks for hardware, storage, networking, audio, Bluetooth, and installer readiness.",
+      "icon": "diagnostics",
+      "category": "System",
+      "entryPoint": "apps/hardware/index.html",
+      "version": "0.1.0",
+      "favorite": false
+    }
+  ]
+}

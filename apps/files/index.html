@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="aevora-files-api" content="http://127.0.0.1:5070" />
+    <title>Aevora Files</title>
+    <link rel="stylesheet" href="../ui/tokens.css" />
+    <link rel="stylesheet" href="../ui/components.css" />
+    <link rel="stylesheet" href="./files.css" />
+  </head>
+  <body>
+    <main class="files-app">
+      <header class="files-header">
+        <div>
+          <p class="eyebrow">Aevora OS</p>
+          <h1>Files</h1>
+        </div>
+        <div class="files-toolbar">
+          <button class="ui-button ui-button--quiet" id="newFolderButton" type="button">New folder</button>
+          <button class="ui-button ui-button--quiet" id="propertiesButton" type="button" disabled>Properties</button>
+          <button class="ui-button ui-button--icon" id="themeButton" type="button" aria-label="Toggle theme"><span class="theme-glyph"></span></button>
+        </div>
+      </header>
+      <section class="files-browser ui-card">
+        <div class="files-browser__toolbar">
+          <select class="ui-input root-select" id="rootSelect" aria-label="Development folder"></select>
+          <label class="files-search"><span aria-hidden="true">⌕</span><input class="ui-input" id="fileSearch" type="search" placeholder="Search this folder" /></label>
+          <select class="ui-input sort-select" id="sortSelect" aria-label="Sort files">
+            <option value="name">Name</option><option value="modified">Modified</option><option value="size">Size</option><option value="type">Type</option>
+          </select>
+          <button class="ui-button ui-button--icon" id="listViewButton" type="button" aria-label="List view">☷</button>
+          <button class="ui-button ui-button--icon" id="gridViewButton" type="button" aria-label="Grid view">▦</button>
+        </div>
+        <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumbs"></nav>
+        <div class="files-content files-content--list" id="filesContent" aria-live="polite"></div>
+      </section>
+    </main>
+    <script src="../ui/components.js"></script>
+    <script src="./files.js"></script>
+  </body>
+</html>

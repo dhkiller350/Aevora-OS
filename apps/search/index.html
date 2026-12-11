@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="aevora-search-api" content="http://127.0.0.1:5050" />
+    <title>Aevora Search</title>
+    <link rel="stylesheet" href="../ui/tokens.css" />
+    <link rel="stylesheet" href="../ui/components.css" />
+    <link rel="stylesheet" href="./search.css" />
+  </head>
+  <body>
+    <main class="search-app">
+      <header class="search-header">
+        <div class="search-brand">
+          <span class="search-brand__mark" aria-hidden="true">⌕</span>
+          <div>
+            <p class="eyebrow">Aevora OS</p>
+            <h1>Search</h1>
+          </div>
+        </div>
+        <div class="search-header__actions">
+          <span class="connection-state" id="connectionState"><i></i> Local index</span>
+          <button class="ui-button ui-button--icon" id="themeButton" type="button" aria-label="Toggle light and dark mode">
+            <span class="theme-glyph" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <section class="search-hero">
+        <p class="search-hero__kicker">Find anything on this device</p>
+        <h2>One search for your <em>whole</em> workspace.</h2>
+        <p class="search-hero__copy">Applications, files, settings, and commands are indexed locally by Aevora.</p>
+        <form class="search-form" id="searchForm">
+          <span class="search-form__glyph" aria-hidden="true"></span>
+          <input class="ui-input" id="searchInput" type="search" placeholder="Try “desktop”, “settings”, or a filename" autocomplete="off" />
+          <button class="ui-button ui-button--primary" type="submit">Search</button>
+        </form>
+        <div class="filter-row" id="filterRow" role="tablist" aria-label="Search categories">
+          <button class="filter-chip is-active" data-category="" role="tab" type="button">Everything</button>
+          <button class="filter-chip" data-category="application" role="tab" type="button">Applications</button>
+          <button class="filter-chip" data-category="file" role="tab" type="button">Files</button>
+          <button class="filter-chip" data-category="setting" role="tab" type="button">Settings</button>
+          <button class="filter-chip" data-category="command" role="tab" type="button">Commands</button>
+        </div>
+        <div class="web-search-row">
+          <label for="webProvider">Web provider</label>
+          <select class="ui-input web-provider" id="webProvider">
+            <option value="duckduckgo">DuckDuckGo</option>
+            <option value="google">Google</option>
+            <option value="bing">Bing</option>
+            <option value="brave">Brave Search</option>
+          </select>
+          <button class="ui-button ui-button--quiet" id="webSearchButton" type="button" disabled>Search the web</button>
+        </div>
+      </section>
+
+      <section class="results-shell" aria-live="polite">
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow">Local results</p>
+            <h3 id="resultsTitle">Start with a search</h3>
+          </div>
+          <button class="ui-button ui-button--quiet" id="reindexButton" type="button">Refresh index</button>
+        </div>
+        <div id="results" class="results">
+          <div class="search-empty">
+            <span class="search-empty__orb" aria-hidden="true"></span>
+            <h4>Your local index is ready.</h4>
+            <p>Search results will come from the installed app registry and files that actually exist on this device.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="../ui/components.js"></script>
+    <script src="./search.js"></script>
+  </body>
+</html>

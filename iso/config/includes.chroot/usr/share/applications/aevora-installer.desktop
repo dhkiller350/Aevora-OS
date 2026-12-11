@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install Aevora OS
+Comment=Open the live-media-only Aevora installer
+Exec=firefox-esr --new-window http://127.0.0.1:4173/apps/installer/index.html
+Terminal=false
+Categories=System;Utility;

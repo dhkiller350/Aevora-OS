@@ -1,0 +1,8 @@
+{
+  "product": "Aevora OS",
+  "version": "1.0",
+  "channel": "Stable",
+  "displayName": "Aevora OS 1.0",
+  "base": "Debian 13 (Trixie)",
+  "architecture": "amd64"
+}

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Aevora Developer Preview
+Comment=Open the Aevora OS desktop prototype
+Exec=firefox-esr --new-window http://127.0.0.1:4173/apps/desktop/index.html
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

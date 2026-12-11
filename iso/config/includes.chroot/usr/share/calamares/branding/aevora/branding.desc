@@ -1,0 +1,40 @@
+---
+# Aevora OS installer branding for Calamares 3.3 (Debian Trixie).
+# Only the branding is replaced: the 9500/9400 build hooks switch the
+# "branding:" key in Debian's /etc/calamares/settings.conf and keep Debian's
+# known-good module sequence untouched.
+componentName: aevora
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 800px,580px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "Aevora OS"
+    shortProductName:    "Aevora"
+    version:             "1.0"
+    shortVersion:        "1.0"
+    versionedName:       "Aevora OS 1.0"
+    shortVersionedName:  "Aevora 1.0"
+    # The EFI directory and firmware entry keep Debian's name so the
+    # Debian-signed shim/GRUB chain and later grub package upgrades keep
+    # writing to the same EFI directory.
+    bootloaderEntryName: "Debian"
+
+images:
+    productLogo:         "aevora-logo.png"
+    productIcon:         "aevora-logo.png"
+    productWelcome:      "aevora-installer-welcome.png"
+
+slideshow:
+    - "aevora-installer-welcome.png"
+
+style:
+    SidebarBackground:        "#0a151d"
+    SidebarText:              "#d8edf0"
+    SidebarTextCurrent:       "#ffffff"
+    SidebarBackgroundCurrent: "#177e89"

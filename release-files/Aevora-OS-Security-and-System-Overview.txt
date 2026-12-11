@@ -1,0 +1,330 @@
+AEVORA OS 1.0
+SYSTEM, BUILD, INSTALLATION, UPDATE, AND SECURITY OVERVIEW
+
+Prepared from the current Aevora OS project files and the latest checks recorded
+in this workspace. This is a source-project overview, not a claim that a
+finished ISO has passed real-hardware testing.
+
+========================================================================
+1. PROJECT IDENTITY AND CURRENT STATUS
+========================================================================
+
+Aevora OS 1.0 is a Debian-based Linux operating system project. Its target is
+Debian 13 (Trixie), amd64 PCs. The image is designed to boot as a live system
+and to install to a computer's internal drive.
+
+The system uses Debian live-build, the Linux kernel, XFCE, LightDM, APT,
+Calamares, ext4, and GRUB. It is a Linux distribution project, not a Windows
+application, browser-only desktop, or operating-system simulation.
+
+The source tree and ISO configuration are present. Host-side automated tests,
+shell lint, and the image preflight have passed. A real ISO has not been built
+or boot-tested in this workspace. Building requires a privileged Debian 13
+amd64 machine or full virtual machine; the Replit development environment is
+not capable of running the complete live-build process.
+
+The project has not been confirmed with a Windows-only ISO remastering tool.
+To keep and use the existing source and configuration, the builder must use
+Debian live-build and this project's scripts/build-iso.sh and iso/config/
+files. A Windows host can run a Debian 13 amd64 virtual machine and build
+inside it. A tool that only edits an already-built ISO will not run this
+project's build configuration or checks.
+
+========================================================================
+2. TARGET HARDWARE AND BOOT
+========================================================================
+
+Target architecture:
+  - 64-bit x86 PC (amd64)
+  - Legacy BIOS and UEFI boot support
+  - Raspberry Pi is not an Aevora OS desktop target
+
+Boot design:
+  - Hybrid ISO intended for USB or DVD media
+  - GRUB configured for Legacy BIOS and UEFI
+  - BIOS and UEFI GRUB menu files are expected to match; the build checks this
+  - Debian's signed shim, GRUB, and kernel packages are selected for UEFI
+  - Secure Boot is expected to work where firmware trusts the Microsoft UEFI
+    CA used by Debian's signed boot chain; this has not been tested on
+    physical hardware for Aevora OS 1.0
+  - Firmware boot entries may display the Debian name because the signed
+    Debian boot packages use the "debian" EFI directory and boot entry
+
+Boot menu options:
+  - Try Aevora OS: start a live desktop without installing
+  - Install Aevora OS: start the live desktop and open Calamares
+  - Hardware Test: open a hardware summary
+  - Advanced Options: safe graphics, load into RAM, show boot messages,
+    serial console, and UEFI firmware settings where available
+
+The Aevora startup sound plays after the operating system reaches the desktop.
+It does not play in motherboard firmware or the bootloader. Audio failure does
+not block startup. The cue can be disabled with
+AEVORA_BOOT_AUDIO_ENABLED=0 in /etc/default/aevora.
+
+========================================================================
+3. IMAGE PROFILES AND INCLUDED SOFTWARE
+========================================================================
+
+The default profile is "minimal":
+  - Debian Trixie amd64 live system
+  - XFCE desktop and LightDM login manager
+  - Aevora boot menu artwork, splash, login theme, wallpaper, icons, and
+    operating-system identity
+  - Aevora Welcome Center and Aevora App Center native GTK applications
+  - Calamares installer using Debian's existing module sequence and settings
+  - Firefox ESR, Thunar, Xfce Terminal, Mousepad, Xfce Settings, NetworkManager,
+    Software Updates, Xfce Task Manager, File Roller, Galculator, GNOME Disks,
+    and GParted
+  - Debian package repositories and security updates
+  - No Aevora prototype background services
+
+The optional "full" profile adds:
+  - The Aevora browser-based desktop and prototype applications under
+    /opt/aevora
+  - Python local services for search, configuration, file management,
+    package metadata, telemetry, Bluetooth/network integration, and a
+    Raspberry Pi gateway
+  - SQLite-backed local search and configuration state
+  - The signed Aevora Release Hub APT source, if its pinned public keyring is
+    present
+
+The full profile is still a prototype integration layer. It does not turn
+every prototype or service into finished, hardware-validated OS functionality.
+
+========================================================================
+4. BUILD PROCESS: SOURCE TO ISO
+========================================================================
+
+Recommended build host:
+  - Debian 13 Trixie, amd64
+  - Physical host or full virtual machine, not a restricted container
+  - Root access through sudo
+  - At least 40 GB free disk space under the project folder
+  - At least 4 GB RAM
+  - Internet access to official Debian package mirrors
+  - /dev/kvm recommended for fast QEMU tests
+
+Main build sequence:
+  1. Install build dependencies with scripts/install-dependencies.sh.
+  2. Run scripts/preflight.sh and resolve every reported failure.
+  3. Build with sudo scripts/build-iso.sh.
+  4. Verify the checksum and image structure with scripts/verify-iso.sh.
+  5. Boot-test BIOS, UEFI, and the live system with scripts/test-iso.sh all.
+  6. Run interactive live, installer, and installed-disk checks before release.
+
+The build script:
+  - Copies iso/config/ into a generated build tree and preserves the source
+    configuration
+  - Runs Debian live-build to fetch and assemble the system
+  - Checks host OS, architecture, root privileges, disk space, packages,
+    repository availability, image configuration, boot menu parity, branding,
+    Python syntax, and local service smoke tests before live-build
+  - Keeps build logs, identifies the last failed build stage, and removes
+    stale release outputs after failure or interruption
+  - Produces the ISO, SHA256SUMS, build-information file, and detailed logs
+  - Can optionally create a detached checksum signature when a release signing
+    key is configured on the trusted build host
+
+The release signing private key is not included in the project source. ISO
+signing is optional and requires the operator to manage the private key
+securely on the build host.
+
+========================================================================
+5. INSTALLATION FLOW
+========================================================================
+
+Published media should include the ISO and SHA256SUMS. Verify the checksum
+before writing the ISO to USB. A supplied detached signature must only be
+trusted after independently checking its signing-key fingerprint.
+
+Writing the hybrid ISO to a USB device erases that device. On Windows, a
+compatible USB writer such as Rufus in DD-image mode or balenaEtcher can write
+the completed ISO. This is separate from building the ISO source.
+
+The installer targets 64-bit amd64 PCs with Legacy BIOS or UEFI firmware.
+Documented minimums are 2 GB RAM, 20 GB disk space, and a USB stick of at least
+4 GB; 4 GB RAM and 25 GB or more disk space are recommended.
+
+Calamares installation flow:
+  - Select language/location and keyboard
+  - Choose disk layout: erase disk, install alongside, replace a partition,
+    or manual partitioning
+  - Select optional disk encryption where offered; ext4 is the default file
+    system
+  - Create the user and computer names and password
+  - Review the installation summary
+  - Changes are not written until the operator confirms the final summary
+
+Boot the installer in the firmware mode that the installed OS should use.
+UEFI boot installs the UEFI bootloader; Legacy BIOS boot installs the BIOS
+bootloader. Debian's Calamares module chain is retained rather than replaced
+with an untested custom chain.
+
+========================================================================
+6. SECURITY DESIGN AND CONTROLS
+========================================================================
+
+Important distinction:
+The project contains a reviewed security plan, configuration examples, and
+some sandboxed services. The complete five-layer host security baseline is
+NOT automatically applied to a real machine or by Replit. The target host
+must be reviewed and configured by an administrator. Passing source tests is
+not the same as a full security audit or penetration test.
+
+6.1 Debian package and repository trust
+  - Debian APT signature verification is enabled.
+  - The build refuses to mark repositories trusted=yes.
+  - The image uses official Debian Trixie, updates, and security repositories.
+  - Aevora's full-profile source is restricted to a dedicated Signed-By
+    keyring; the minimal profile uses Debian repositories only.
+  - The Release Hub key was verified against its signed Trixie InRelease file.
+  - Pinned public-key fingerprint:
+      B4310D3D3B0707E18D77A16757705B1107FCDACD
+  - The update-center package verifies this fingerprint locally and does not
+    download or trust a replacement key at runtime.
+  - Optional Pi publishing uses a separate public keyring; its private
+    signing key is kept on the trusted publisher, not on the Pi or in source.
+  - The project update publisher validates signed repository metadata and
+    package hashes, rejects downgrades, and refuses replacing an existing
+    package version with different bytes.
+
+6.2 Update-center package
+  - Hardened package version: aevora-update-center 1.0.1, Architecture: all.
+  - Built separately at generated-artifacts/aevora-update-center_1.0.1_all.deb.
+  - It is not installed in the ISO and has not been published to the Release
+    Hub.
+  - It checks the Release Hub every six hours and may display desktop
+    notifications. It does not install updates automatically.
+  - The update API is treated as notification data; APT's signed repository
+    metadata remains the authority for package contents and versions.
+  - The install command accepts only package names beginning with aevora-,
+    uses APT, and does not enable package downgrades.
+  - Configuration is root-owned and written atomically. The checker does not
+    execute configuration as shell code.
+  - HTTP client requests and APT network requests have timeouts. API response
+    size and JSON fields are validated.
+  - Its systemd service is sandboxed with restricted filesystem writes,
+    private temporary/device views, network-family restrictions, and
+    privilege-escalation protections.
+  - The package depends on apt, ca-certificates, curl, dpkg, gnupg, jq, and
+    systemd. Desktop notifications can use libnotify-bin.
+
+6.3 Application and service boundaries
+  - Most Aevora services run as unprivileged service accounts.
+  - Systemd units use controls such as ProtectSystem, ProtectHome,
+    PrivateTmp, NoNewPrivileges, restricted address families, explicit
+    writable paths, and reduced capabilities where appropriate.
+  - Local services are intended to bind to loopback unless a service's
+    network access has been deliberately configured.
+  - The Aevora App Center validates package metadata and passes approved
+    Debian package names as argument values rather than shell text.
+  - Privileged package operations use PolicyKit/pkexec and a narrow helper.
+    The package-manager service is a deliberate exception to NoNewPrivileges
+    because the authorized package operation must invoke pkexec and APT.
+  - The file manager restricts operations to configured project roots.
+  - Telemetry reads Linux system information and reports unavailable values
+    instead of inventing data.
+
+6.4 Network and server boundary
+  - The security plan specifies nftables default-deny inbound traffic,
+    loopback and established-connection allowances, ICMP diagnostics, and
+    a rate-limited opt-in SSH rule.
+  - The optional Fail2ban configuration protects SSH and includes a
+    repeat-offender jail.
+  - Local services should not be exposed directly to the public internet.
+  - The optional Pi repository server serves read-only repository files over
+    HTTP on a private LAN/VPN. Do not expose plain HTTP or SSH port forwarding
+    directly to the internet. Use a VPN or properly configured public TLS
+    endpoint for remote access.
+  - No SSH password is stored in this project.
+
+6.5 Host audit, process, and storage controls
+  - The reviewed baseline includes auditd rules to watch firewall, Fail2ban,
+    SSH, account, and sudo configuration changes, and record user commands.
+  - AppArmor, nftables, Fail2ban, auditd, cryptsetup, GnuPG, OpenSSL, and
+    unattended-upgrades can be installed using the explicit privileged
+    scripts/setup-security-tools.sh --apply command on Debian or Ubuntu.
+  - The setup script does not run automatically and asks the operator to
+    review/load firewall rules before enabling them.
+  - The security plan recommends LUKS2 full-disk encryption and protection of
+    recovery material outside the repository. Encryption is a user-selected
+    installation choice, not an assertion that every installed system is
+    encrypted.
+  - No passwords, API keys, private keys, recovery phrases, or tokens should
+    be committed to the source tree.
+  - scripts/security-audit.sh checks that security baseline files and local
+    tools are present. It is a host check, not a full vulnerability scan.
+
+========================================================================
+7. LIVE UPDATE ROUTES
+========================================================================
+
+Primary route: Aevora Release Hub APT
+  - Repository:
+      https://aevora-release-hub.replit.app/api/apt/stable/
+  - Channel: stable
+  - Debian suite: trixie
+  - APT trust is pinned to the public-key fingerprint listed above.
+  - An administrator must sign in to the Release Hub and publish signed Debian
+    packages. The project does not include Hub credentials or an unauthenticated
+    publishing API.
+  - The public stable/Trixie package index and latest-update endpoint were
+    empty when checked on 2026-12-10. No update-center package was published.
+
+Optional self-hosted Raspberry Pi route:
+  - A trusted Debian publisher builds and signs .deb packages/repository data.
+  - The publisher copies signed files to a Pi using SSH/rsync.
+  - The Pi's Nginx service serves read-only repository files.
+  - The signing private key remains on the trusted publisher.
+  - Clients refresh APT and install a selected update; publication does not
+    remotely execute commands or force-install on client computers.
+  - The Pi 3B+ is a small repository host, not a recommended amd64 ISO builder.
+
+The update-center package has been built as a separate deliverable. The ISO
+does not currently include it, and updates will not appear until an authorized
+administrator publishes Aevora packages to the Hub.
+
+========================================================================
+8. SECURITY LIMITATIONS AND ITEMS NOT YET PROVEN
+========================================================================
+
+  - No real ISO has been built, checksum-verified, or boot-tested yet.
+  - BIOS, UEFI, Secure Boot, live session, Calamares installation, installed
+    system, Wi-Fi, Bluetooth, audio, GPU, and disk encryption behavior still
+    require testing on real hardware or a capable Debian/KVM host.
+  - Secure Boot compatibility is expected based on Debian's signed components,
+    but is not confirmed for Aevora OS 1.0 hardware.
+  - The complete nftables/Fail2ban/auditd/AppArmor/encryption host baseline is
+    not automatically enabled in the OS image.
+  - Aevora-specific AppArmor profiles and a production-ready threat model
+    should not be assumed from the tool installation plan alone.
+  - The Hub package list was empty at the last check; no live client update
+    has been accepted or tested.
+  - The optional Pi services and repository publication have not been tested
+    on a physical Raspberry Pi.
+  - The default live session is documented as an automatically logged-in
+    "aevora" live user. Treat a live USB as a temporary session, not a
+    hardened installed-user login.
+  - A full security scan, independent code review, and production audit are
+    not claimed by this project overview.
+
+========================================================================
+9. LATEST WORKSPACE VERIFICATION RECORDED (2026-12-10)
+========================================================================
+
+  - Python unit tests: 103 passed.
+  - Shell lint: 30 executable shell entrypoints passed; bash syntax and Python
+    compile checks passed.
+  - ISO preflight-only mode: passed, including service smoke checks and the
+    new BIOS/UEFI GRUB package-list conflict check; live-build was skipped.
+  - Separate GRUB package-list, early conflict refusal, extracted-ZIP timestamp
+    fallback, timestamp bounds, and local-service startup diagnostics passed.
+  - Release Hub InRelease signature: verified with the pinned key; signature
+    fingerprint matched B4310D3D3B0707E18D77A16757705B1107FCDACD.
+  - Update-center .deb: built and inspected as package version 1.0.1; it was
+    not installed or published.
+  - Real live-build ISO, ISO checksum verification, BIOS/UEFI boot, Calamares
+    install, and real-hardware acceptance: not run; no ISO success is claimed.
+
+End of overview.

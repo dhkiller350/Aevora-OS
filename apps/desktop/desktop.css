@@ -1,0 +1,751 @@
+:root {
+  --wallpaper-a: #162f49;
+  --wallpaper-b: #08111c;
+  --wallpaper-c: #274a57;
+}
+
+:root[data-theme="light"] {
+  --wallpaper-a: #b6d8d5;
+  --wallpaper-b: #eef3f2;
+  --wallpaper-c: #7ea8bc;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  overflow: hidden;
+}
+
+.desktop {
+  background: var(--bg);
+  height: 100vh;
+  min-height: 560px;
+  overflow: hidden;
+  position: relative;
+  width: 100vw;
+}
+
+.desktop__wallpaper {
+  background:
+    radial-gradient(circle at 17% 22%, color-mix(in srgb, var(--accent) 25%, transparent), transparent 24%),
+    radial-gradient(circle at 85% 18%, color-mix(in srgb, var(--blue) 22%, transparent), transparent 30%),
+    linear-gradient(125deg, rgba(8, 17, 28, 0.2), rgba(8, 17, 28, 0.05)),
+    url("../../branding/aevora-home-wallpaper.png") center / cover no-repeat;
+  inset: 0;
+  opacity: 0.96;
+  position: absolute;
+}
+
+.desktop__wallpaper::after {
+  background: repeating-linear-gradient(120deg, transparent 0 86px, rgba(255, 255, 255, 0.035) 87px 88px);
+  content: "";
+  inset: 0;
+  position: absolute;
+}
+
+.system-bar,
+.taskbar {
+  align-items: center;
+  backdrop-filter: blur(22px);
+  background: color-mix(in srgb, var(--surface-strong) 68%, transparent);
+  border-color: var(--line);
+  display: flex;
+  left: 0;
+  position: absolute;
+  right: 0;
+  z-index: 30;
+}
+
+.system-bar {
+  border-bottom: 1px solid var(--line);
+  height: 50px;
+  justify-content: space-between;
+  padding: 0 18px 0 20px;
+  top: 0;
+}
+
+.system-bar__brand,
+.system-bar__status,
+.taskbar__utilities {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+.brand-mark {
+  align-items: center;
+  background: var(--accent);
+  border-radius: 9px;
+  color: var(--accent-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-divider {
+  background: var(--line-strong);
+  height: 17px;
+  width: 1px;
+}
+
+.brand-context,
+.status-button,
+.clock {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.status-button,
+.clock {
+  align-items: center;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 7px;
+  padding: 7px 8px;
+}
+
+.status-button:hover,
+.clock:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.status-glyph,
+.search-glyph,
+.theme-glyph,
+.bell-glyph {
+  display: inline-block;
+  position: relative;
+}
+
+.status-glyph--network {
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  height: 12px;
+  width: 12px;
+}
+
+.status-glyph--network::after {
+  background: var(--accent);
+  border-radius: 50%;
+  bottom: 1px;
+  content: "";
+  height: 3px;
+  left: 3px;
+  position: absolute;
+  width: 3px;
+}
+
+.status-glyph--volume {
+  border-bottom: 5px solid var(--blue);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 5px solid transparent;
+  height: 12px;
+  width: 12px;
+}
+
+.status-glyph--battery {
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  height: 10px;
+  position: relative;
+  width: 17px;
+}
+
+.status-glyph--battery::after {
+  background: currentColor;
+  content: "";
+  height: 4px;
+  position: absolute;
+  right: -3px;
+  top: 2px;
+  width: 2px;
+}
+
+.system-menu {
+  position: absolute;
+  left: 18px;
+  top: 44px;
+  z-index: 50;
+}
+
+.desktop__surface {
+  inset: 50px 0 62px;
+  position: absolute;
+}
+
+.desktop__icons {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, 94px);
+  padding: 30px;
+  position: absolute;
+  z-index: 1;
+}
+
+.desktop-icon {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 6px;
+  text-align: center;
+}
+
+.desktop-icon:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.desktop-icon__glyph,
+.app-tile__glyph {
+  align-items: center;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 28%, var(--surface-strong)), var(--surface-strong));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 14px;
+  color: var(--accent);
+  display: flex;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  height: 48px;
+  justify-content: center;
+  width: 48px;
+}
+
+.desktop-icon__label {
+  font-size: 12px;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.window-layer {
+  inset: 0;
+  position: absolute;
+  z-index: 10;
+}
+
+.aevora-window {
+  background: var(--surface-strong);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  height: min(680px, calc(100% - 38px));
+  left: 50%;
+  min-height: 300px;
+  min-width: 340px;
+  overflow: hidden;
+  position: absolute;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  width: min(900px, calc(100% - 60px));
+}
+
+.aevora-window.is-focused {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong));
+}
+
+.aevora-window.is-maximized {
+  border-radius: 12px;
+  inset: 8px;
+  height: auto;
+  left: 8px;
+  top: 8px;
+  transform: none;
+  width: auto;
+}
+
+.aevora-window.is-minimized {
+  display: none;
+}
+
+.window-titlebar {
+  align-items: center;
+  background: var(--surface-soft);
+  border-bottom: 1px solid var(--line);
+  cursor: grab;
+  display: flex;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 10px 0 16px;
+  user-select: none;
+}
+
+.window-titlebar:active {
+  cursor: grabbing;
+}
+
+.window-app-mark {
+  align-items: center;
+  background: color-mix(in srgb, var(--accent) 17%, transparent);
+  border-radius: 7px;
+  color: var(--accent);
+  display: inline-flex;
+  font-size: 11px;
+  font-weight: 800;
+  height: 23px;
+  justify-content: center;
+  width: 23px;
+}
+
+.window-title {
+  color: var(--text);
+  flex: 1;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.window-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.window-controls .ui-button {
+  min-height: 28px;
+  width: 28px;
+}
+
+.window-controls .window-close:hover {
+  background: color-mix(in srgb, var(--danger) 22%, transparent);
+  color: var(--danger);
+}
+
+.window-frame {
+  background: var(--bg-raised);
+  border: 0;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.taskbar {
+  border-top: 1px solid var(--line);
+  bottom: 0;
+  gap: 12px;
+  height: 62px;
+  padding: 0 18px;
+}
+
+.launcher-button {
+  align-items: center;
+  background: var(--accent);
+  border-radius: 10px;
+  color: var(--accent-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 800;
+  gap: 9px;
+  min-height: 38px;
+  padding: 0 13px;
+}
+
+.launcher-button:hover {
+  background: var(--accent-strong);
+}
+
+.launcher-orbit {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.launcher-orbit i {
+  background: currentColor;
+  border-radius: 50%;
+  height: 5px;
+  width: 5px;
+}
+
+.taskbar__windows {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+.window-chip {
+  align-items: center;
+  background: var(--surface-soft);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  gap: 8px;
+  max-width: 180px;
+  min-height: 36px;
+  overflow: hidden;
+  padding: 0 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.window-chip:hover,
+.window-chip.is-active {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.theme-glyph {
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  height: 15px;
+  width: 15px;
+}
+
+.theme-glyph::after {
+  background: var(--surface-strong);
+  border-radius: 50%;
+  content: "";
+  height: 13px;
+  left: 5px;
+  position: absolute;
+  top: -2px;
+  width: 13px;
+}
+
+.bell-glyph {
+  border: 1.5px solid currentColor;
+  border-radius: 8px 8px 4px 4px;
+  height: 14px;
+  width: 13px;
+}
+
+.bell-glyph::after {
+  background: currentColor;
+  border-radius: 50%;
+  bottom: -4px;
+  content: "";
+  height: 3px;
+  left: 4px;
+  position: absolute;
+  width: 3px;
+}
+
+.notification-stack {
+  bottom: 78px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 340px;
+  position: absolute;
+  right: 18px;
+  z-index: 90;
+}
+
+.status-dot {
+  background: var(--accent);
+  border-radius: 50%;
+  flex: 0 0 auto;
+  height: 8px;
+  margin-top: 4px;
+  width: 8px;
+}
+
+.status-dot--warning {
+  background: var(--warning);
+}
+
+.status-dot--danger {
+  background: var(--danger);
+}
+
+.launcher {
+  backdrop-filter: blur(28px);
+  background: color-mix(in srgb, var(--surface-strong) 93%, transparent);
+  border: 1px solid var(--line-strong);
+  border-radius: 26px;
+  box-shadow: var(--shadow-lg);
+  left: 50%;
+  max-height: min(720px, calc(100vh - 112px));
+  overflow: hidden;
+  position: absolute;
+  top: 64px;
+  transform: translateX(-50%);
+  width: min(940px, calc(100vw - 36px));
+  z-index: 80;
+}
+
+.launcher__header {
+  align-items: flex-start;
+  display: flex;
+  justify-content: space-between;
+  padding: 25px 28px 18px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  margin: 0 0 8px;
+  text-transform: uppercase;
+}
+
+.launcher h1 {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 4vw, 34px);
+  letter-spacing: -0.05em;
+  margin: 0;
+}
+
+.launcher__search {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  padding: 0 28px 20px;
+}
+
+.launcher__search .ui-input {
+  padding-left: 38px;
+}
+
+.launcher__search .search-glyph {
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  height: 14px;
+  margin-right: -39px;
+  width: 14px;
+  z-index: 1;
+}
+
+.launcher__search .search-glyph::after {
+  background: var(--accent);
+  bottom: -4px;
+  content: "";
+  height: 2px;
+  position: absolute;
+  right: -4px;
+  transform: rotate(45deg);
+  width: 6px;
+}
+
+kbd {
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text-subtle);
+  font-size: 11px;
+  padding: 5px 7px;
+  white-space: nowrap;
+}
+
+.launcher__content {
+  display: grid;
+  gap: 26px;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  max-height: 510px;
+  overflow: auto;
+  padding: 0 28px 28px;
+}
+
+.launcher__section:nth-child(2) {
+  grid-column: 1;
+}
+
+.launcher__section--recent {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.section-heading {
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  font-size: 11px;
+  font-weight: 800;
+  justify-content: space-between;
+  letter-spacing: 0.11em;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.section-count {
+  align-items: center;
+  background: var(--surface-soft);
+  border-radius: 999px;
+  color: var(--text-subtle);
+  display: inline-flex;
+  font-size: 10px;
+  height: 20px;
+  justify-content: center;
+  letter-spacing: 0;
+  width: 20px;
+}
+
+.app-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.app-tile {
+  align-items: center;
+  background: var(--surface-soft);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  gap: 11px;
+  min-height: 74px;
+  padding: 10px;
+  text-align: left;
+}
+
+.app-tile:hover {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
+
+.app-tile__glyph {
+  flex: 0 0 auto;
+  font-size: 16px;
+  height: 38px;
+  width: 38px;
+}
+
+.app-tile__copy {
+  min-width: 0;
+}
+
+.app-tile__name {
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-tile__category {
+  color: var(--text-subtle);
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.category-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  overflow: auto;
+  padding-bottom: 2px;
+}
+
+.category-chip {
+  background: var(--surface-soft);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+
+.category-chip.is-active,
+.category-chip:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  color: var(--accent);
+}
+
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.recent-item {
+  align-items: center;
+  background: transparent;
+  border-radius: 10px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  gap: 9px;
+  padding: 9px;
+  text-align: left;
+  width: 100%;
+}
+
+.recent-item:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.recent-item__glyph {
+  align-items: center;
+  background: var(--surface-soft);
+  border-radius: 8px;
+  color: var(--accent);
+  display: flex;
+  font-size: 11px;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}
+
+.recent-item__name {
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty-state {
+  color: var(--text-subtle);
+  font-size: 12px;
+  padding: 14px 0;
+}
+
+@media (max-width: 720px) {
+  .brand-context,
+  .status-button span:not(.status-glyph) {
+    display: none;
+  }
+
+  .launcher__content {
+    display: block;
+  }
+
+  .launcher__section {
+    margin-bottom: 24px;
+  }
+
+  .launcher__section--recent {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+
+  .desktop__icons {
+    grid-template-columns: repeat(2, 82px);
+    padding: 18px;
+  }
+}

@@ -1,0 +1,12 @@
+Package: aevora-update-center
+Version: 1.0.1
+Section: admin
+Priority: optional
+Architecture: all
+Maintainer: Aevora OS <packages@aevora.invalid>
+Depends: apt, ca-certificates, curl, dpkg, gnupg, jq, systemd
+Suggests: libnotify-bin
+Description: APT-based update checker for Aevora OS
+ Checks the configured signed Aevora APT channel on a timer, sends
+ desktop notifications when updates are available, and lets the user
+ install selected Aevora package versions through apt-get.

@@ -1,0 +1,70 @@
+modules = ["nodejs-24", "python-base-3.13"]
+
+[deployment]
+router = "application"
+deploymentTarget = "autoscale"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "local-service-smoke"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "release-script-lint"
+
+[[workflows.workflow]]
+name = "local-service-smoke"
+author = "agent"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash -n scripts/build-iso.sh && bash scripts/lint-shell.sh && python3 -m compileall -q services tests && python3 -m unittest tests.test_local_services -v"
+
+[agent]
+stack = "PNPM_WORKSPACE"
+expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
+
+[nix]
+channel = "stable-25_05"
+packages = ["shellcheck"]
+
+[[workflows.workflow]]
+name = "host-test-suite"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python3 -m unittest discover -s tests -p 'test_*.py' -v"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "release-script-lint"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/lint-shell.sh"
+
+[workflows.workflow.metadata]
+isValidation = true

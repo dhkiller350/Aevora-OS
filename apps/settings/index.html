@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="aevora-config-api" content="http://127.0.0.1:5060" />
+    <meta name="aevora-network-api" content="http://127.0.0.1:5120" />
+    <meta name="aevora-bluetooth-api" content="http://127.0.0.1:5130" />
+    <meta name="aevora-audio-api" content="http://127.0.0.1:5140" />
+    <title>Aevora Settings</title>
+    <link rel="stylesheet" href="../ui/tokens.css" />
+    <link rel="stylesheet" href="../ui/components.css" />
+    <link rel="stylesheet" href="./settings.css" />
+  </head>
+  <body>
+    <main class="settings-app">
+      <header class="settings-header">
+        <div>
+          <p class="eyebrow">Aevora OS</p>
+          <h1>Settings</h1>
+          <p class="settings-subtitle">One calm place for the system that runs your workspace.</p>
+        </div>
+        <span class="connection-state" id="connectionState"><i></i> Central config</span>
+      </header>
+      <div class="settings-layout">
+        <nav class="settings-nav" id="settingsNav" aria-label="Settings categories"></nav>
+        <section class="settings-panel" id="settingsPanel">
+          <div class="settings-loading">Loading centralized settings…</div>
+        </section>
+      </div>
+    </main>
+    <script src="../ui/components.js"></script>
+    <script src="./settings.js"></script>
+  </body>
+</html>

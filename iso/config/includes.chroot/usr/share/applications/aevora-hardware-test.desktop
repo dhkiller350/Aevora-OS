@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Aevora Hardware Test
+Comment=Run native hardware readiness checks
+Exec=firefox-esr --new-window http://127.0.0.1:4173/apps/hardware/index.html
+Terminal=false
+Categories=System;Diagnostics;

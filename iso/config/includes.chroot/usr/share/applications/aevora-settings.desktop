@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Aevora Settings
+Comment=Configure Aevora OS
+Exec=firefox-esr --new-window http://127.0.0.1:4173/apps/settings/index.html
+Terminal=false
+Categories=Settings;System;

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="aevora-installer-api" content="http://127.0.0.1:5100" />
+    <title>Aevora Hardware Test</title>
+    <link rel="stylesheet" href="../ui/tokens.css" />
+    <link rel="stylesheet" href="../ui/components.css" />
+    <style>
+      body { margin: 0; background: var(--bg); color: var(--text); }
+      main { max-width: 900px; margin: 0 auto; padding: 28px clamp(18px, 5vw, 52px); }
+      h1 { font-family: var(--font-display); font-size: clamp(30px, 5vw, 48px); letter-spacing: -.06em; margin: 0; }
+      .sub, .result { color: var(--text-muted); line-height: 1.6; }
+      .actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0; }
+      .checks { display: grid; gap: 8px; }
+      .check { display: flex; justify-content: space-between; gap: 18px; border-bottom: 1px solid var(--line); padding: 11px 0; }
+      .detail { display: block; color: var(--text-muted); font-size: 12px; margin-top: 3px; }
+      .status { font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+      .status[data-state="PASS"] { color: var(--success); }
+      .status[data-state="WARNING"] { color: var(--warning); }
+      .status[data-state="FAIL"] { color: var(--danger); }
+      .status[data-state="NOT APPLICABLE"] { color: var(--text-muted); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Aevora OS diagnostics</p>
+      <h1>Hardware Test</h1>
+      <p class="sub">Read-only checks use Linux telemetry, NetworkManager, BlueZ, PipeWire controls, Calamares availability, and actual block-device inventory. Missing hardware is reported as unavailable, never as a pass.</p>
+      <div class="actions">
+        <button class="ui-button ui-button--primary" id="run" type="button">Run full test</button>
+        <button class="ui-button" id="retest" type="button">Retest everything</button>
+      </div>
+      <p class="result" id="result" aria-live="polite">No test has run.</p>
+      <section class="checks" id="checks"></section>
+    </main>
+    <script>
+      (() => {
+        const api = document.querySelector('meta[name="aevora-installer-api"]').content;
+        const checks = document.getElementById("checks");
+        const result = document.getElementById("result");
+        const run = async () => {
+          result.textContent = "Running native read-only checks…";
+          checks.replaceChildren();
+          try {
+            const response = await fetch(`${api}/preinstall`, { method: "POST", cache: "no-store" });
+            const payload = await response.json();
+            if (!response.ok) throw new Error(payload.message || payload.error);
+             const render = (item) => {
+              const row = document.createElement("div");
+              row.className = "check";
+              const copy = document.createElement("div");
+              const title = document.createElement("strong");
+              title.textContent = item.name;
+              const detail = document.createElement("span");
+              detail.className = "detail";
+              detail.textContent = item.detail;
+              copy.append(title, detail);
+              const status = document.createElement("span");
+              status.className = "status";
+              status.dataset.state = item.status;
+              status.textContent = item.status;
+               const retest = document.createElement("button");
+               retest.className = "ui-button";
+               retest.type = "button";
+               retest.textContent = "Retest";
+               retest.addEventListener("click", async () => {
+                 retest.disabled = true;
+                 try {
+                   const response = await fetch(`${api}/preinstall/check`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: item.name }) });
+                   const result = await response.json();
+                   if (!response.ok) throw new Error(result.message || result.error);
+                   row.replaceWith(render(result.check));
+                 } catch (error) { detail.textContent = `Retest failed: ${error.message}`; }
+                 finally { retest.disabled = false; }
+               });
+               row.append(copy, status, retest);
+              return row;
+             };
+             checks.replaceChildren(...payload.checks.map(render));
+             result.textContent = `${payload.overall} · ${payload.durationMs ?? 0} ms · ${new Date().toLocaleTimeString()}`;
+          } catch (error) {
+            result.textContent = `Hardware test unavailable: ${error.message}`;
+          }
+        };
+        document.getElementById("run").addEventListener("click", run);
+        document.getElementById("retest").addEventListener("click", run);
+        run();
+      })();
+    </script>
+  </body>
+</html>

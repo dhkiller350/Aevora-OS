@@ -1,0 +1,4 @@
+wallpaper = Image("aevora-boot-art.png");
+wallpaper_sprite = Sprite(wallpaper);
+wallpaper_sprite.SetZ(-10000);
+wallpaper_sprite.SetPosition(0, 0, Window.GetWidth(), Window.GetHeight());

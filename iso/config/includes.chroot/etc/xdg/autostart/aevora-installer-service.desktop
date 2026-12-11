@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Aevora installer boundary
+Comment=Start the live installer API inside the active desktop session
+Exec=/usr/bin/python3 /opt/aevora/services/installer/installer.py
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
